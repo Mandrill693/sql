@@ -40,28 +40,23 @@ Base.metadata.create_all(engine)
 Session = sessionmaker(bind=engine)
 session = Session()
 
-# Очищаем таблицу books от всех старых записей
 session.query(Book).delete()
 session.commit()
 
-# Проверяем, есть ли авторы в базе
 existing_authors = session.query(Author).all()
 
 if not existing_authors:
-    # Если авторов нет, создаем их
     author1 = Author(name="Лев Толстой", birth_year=1828)
     author2 = Author(name="Фёдор Достоевский", birth_year=1821)
     author3 = Author(name="Антон Павлович Чехов", birth_year=1860)
     session.add_all([author1, author2, author3])
     session.commit()
 else:
-    # Если авторы уже есть, получаем их из базы
-    # Ищем по разным вариантам имени
+
     author1 = session.query(Author).filter(Author.name.in_(["Лев Толстой"])).first()
     author2 = session.query(Author).filter(Author.name.in_(["Фёдор Достоевский"])).first()
     author3 = session.query(Author).filter(Author.name.in_(["Антон Чехов", "Антон Павлович Чехов"])).first()
-    
-    # Если какой-то автор не найден, создаем его
+
     if not author1:
         author1 = Author(name="Лев Толстой", birth_year=1828)
         session.add(author1)
@@ -73,7 +68,6 @@ else:
         session.add(author3)
     session.commit()
 
-# Добавляем только книги с русскими названиями
 russian_books = [
     Book(title="Война и мир", year=1869, author_id=author1.id),
     Book(title="Анна Каренина", year=1877, author_id=author1.id),
